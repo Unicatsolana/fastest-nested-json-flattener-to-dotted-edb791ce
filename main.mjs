@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, openSync, writeSync, closeSync } from 'node:fs';
 
+// main.mjs — nested JSON array in, dotted-column CSV out (see README.md).
 // Flatten a JSON array of objects into a dotted-column CSV table.
 // Fast path: JSON.parse, one walk that caches each distinct key path in a
 // tree (so column names are built and hashed once per distinct path, not
@@ -7,6 +8,7 @@ import { readdirSync, readFileSync, openSync, writeSync, closeSync } from 'node:
 // reusable row array. A dotted key and the same nested path merge into one
 // column through the name registry on first sight of each path.
 const QRE = /[",\n\r]/;
+const FLUSH_AT = 65536; // output buffer size before a writeSync flush
 
 const inDir = process.env.MAKEFUN_INPUT_DIR || '/input';
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
@@ -73,7 +75,7 @@ for (let r = 0; r < data.length; r++) {
   for (let j = s; j < e; j++) cells[posOf[idxArr[j]]] = cellArr[j];
   buf += cells.join(',') + '\n';
   for (let j = s; j < e; j++) cells[posOf[idxArr[j]]] = '';
-  if (buf.length > 65536) { writeSync(fd, buf); buf = ''; }
+  if (buf.length > FLUSH_AT) { writeSync(fd, buf); buf = ''; }
 }
 if (buf) writeSync(fd, buf);
 closeSync(fd);

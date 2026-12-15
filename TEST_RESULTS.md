@@ -1,5 +1,11 @@
 # Test results
 
+Fix round 2026-12-15: `main.ts` shim rewritten as a dynamic
+`import('./main.mjs')` with an explanatory comment, `main.mjs` gained a
+header line and a named `FLUSH_AT` constant (no behavior change); all
+five public kit examples re-run as `node main.ts` and still match the
+reference output byte for byte.
+
 ## Correctness
 
 All five public examples from the kit match the reference output byte for
